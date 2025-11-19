@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack Pro - Fitness Takip</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <style>
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(180deg, #111827 0%, #1F2937 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        .gradient-red {
+            background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+        }
+        
+        .gradient-orange {
+            background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+        }
+        
+        .gradient-dark {
+            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+        }
+        
+        .card-glass {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+        
+        .heartbeat {
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            25% {
+                transform: scale(1.1);
+            }
+            50% {
+                transform: scale(1);
+            }
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: #DC2626;
+        }
+        
+        .activity-card {
+            transition: all 0.3s ease;
+        }
+        
+        .activity-card:active {
+            transform: scale(0.98);
+        }
+        
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .timer-display {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+        }
+        
+        .activity-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .metric-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-20">
+
+    <!-- Dashboard Section -->
+    <section id="dashboard" class="section active px-6 pt-6">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Merhaba!</h1>
+                <p class="text-gray-400 text-sm">Bugün harika görünüyorsun</p>
+            </div>
+            <img src="https://memory.tanka.ai/JhjjQMrc26_yPsI1W2E8P" alt="Profil" class="w-12 h-12 rounded-full border-2 border-red-600">
+        </div>
+        
+        <!-- Daily Stats Grid -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="footprints" class="w-5 h-5 text-orange-500"></i>
+                    <span class="text-xs text-gray-400">Hedef: 10K</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="dashboardSteps">7,842</div>
+                <div class="text-xs text-gray-400">Adım</div>
+                <div class="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full gradient-orange" style="width: 78%" id="dashboardStepsProgress"></div>
+                </div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-red-600"></i>
+                    <span class="text-xs text-gray-400">Hedef: 500</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="dashboardCalories">342</div>
+                <div class="text-xs text-gray-400">Kalori</div>
+                <div class="mt-2 h-1.5 bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full gradient-red" style="width: 68%" id="dashboardCaloriesProgress"></div>
+                </div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-blue-500"></i>
+                    <span class="text-xs text-gray-400">GPS</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="dashboardDistance">5.2</div>
+                <div class="text-xs text-gray-400">Kilometre</div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <i data-lucide="clock" class="w-5 h-5 text-green-500"></i>
+                    <span class="text-xs text-gray-400">Bugün</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="dashboardDuration">42</div>
+                <div class="text-xs text-gray-400">Dakika</div>
+            </div>
+        </div>
+        
+        <!-- EKG & Blood Pressure Quick Access -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button class="gradient-red rounded-2xl p-4 text-left activity-card" onclick="showSection('newWorkout'); document.getElementById('ekgMeasurement').click();">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="activity" class="w-5 h-5 text-white heartbeat"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-semibold">EKG</div>
+                        <div class="text-white/70 text-xs">Ölçüm Yap</div>
+                    </div>
+                </div>
+                <div class="text-2xl font-bold text-white" id="dashboardEkg">72 bpm</div>
+            </button>
+            
+            <button class="gradient-red rounded-2xl p-4 text-left activity-card" onclick="showSection('newWorkout'); document.getElementById('bpMeasurement').click();">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                        <i data-lucide="heart-pulse" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <div class="text-white font-semibold">Tansiyon</div>
+                        <div class="text-white/70 text-xs">Ölçüm Yap</div>
+                    </div>
+                </div>
+                <div class="text-lg font-bold text-white" id="dashboardBp">120/80</div>
+            </button>
+        </div>
+        
+        <!-- Last Workout -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-white font-semibold">Son Antrenman</h3>
+                <span class="text-xs text-gray-400">2 saat önce</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <img src="https://memory.tanka.ai/loxP5nF0THKk7zwEop4nr" alt="Koşu" class="w-20 h-20 rounded-xl object-cover">
+                <div class="flex-1">
+                    <div class="text-white font-semibold mb-1">Sabah Koşusu</div>
+                    <div class="flex items-center gap-4 text-sm text-gray-400">
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="clock" class="w-4 h-4"></i>
+                            32 dk
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            4.8 km
+                        </span>
+                        <span class="flex items-center gap-1">
+                            <i data-lucide="flame" class="w-4 h-4"></i>
+                            245 kcal
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weekly Progress Chart -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <h3 class="text-white font-semibold mb-4">Haftalık İlerleme</h3>
+            <div id="weeklyChart" style="height: 180px;"></div>
+        </div>
+        
+        <!-- Quick Start Buttons -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Hızlı Başlat</h3>
+            <div class="grid grid-cols-3 gap-3">
+                <button class="card-glass rounded-2xl p-4 text-center activity-card" onclick="startQuickWorkout('running')">
+                    <div class="w-12 h-12 gradient-orange rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="footprints" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm font-medium">Koşu</div>
+                </button>
+                
+                <button class="card-glass rounded-2xl p-4 text-center activity-card" onclick="startQuickWorkout('walking')">
+                    <div class="w-12 h-12 gradient-orange rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="person-standing" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm font-medium">Yürüyüş</div>
+                </button>
+                
+                <button class="card-glass rounded-2xl p-4 text-center activity-card" onclick="startQuickWorkout('cycling')">
+                    <div class="w-12 h-12 gradient-orange rounded-xl flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="bike" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div class="text-white text-sm font-medium">Bisiklet</div>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Workout Section -->
+    <section id="newWorkout" class="section px-6 pt-6">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-white">Yeni Antrenman</h1>
+            <button class="w-10 h-10 card-glass rounded-xl flex items-center justify-center" onclick="showSection('dashboard')">
+                <i data-lucide="x" class="w-5 h-5 text-white"></i>
+            </button>
+        </div>
+        
+        <!-- Activity Type Selection -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-3">Aktivite Tipi</h3>
+            <div class="grid grid-cols-3 gap-3 mb-3">
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="running">
+                    <i data-lucide="footprints" class="w-6 h-6 text-orange-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Koşu</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="walking">
+                    <i data-lucide="person-standing" class="w-6 h-6 text-blue-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Yürüyüş</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="cycling">
+                    <i data-lucide="bike" class="w-6 h-6 text-green-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Bisiklet</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="gym">
+                    <i data-lucide="dumbbell" class="w-6 h-6 text-purple-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Fitness</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="yoga">
+                    <i data-lucide="heart" class="w-6 h-6 text-pink-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Yoga</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="swimming">
+                    <i data-lucide="waves" class="w-6 h-6 text-cyan-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Yüzme</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="pilates">
+                    <i data-lucide="stretch-horizontal" class="w-6 h-6 text-indigo-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Pilates</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="hiking">
+                    <i data-lucide="mountain" class="w-6 h-6 text-amber-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Dağcılık</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="football">
+                    <i data-lucide="circle-dot" class="w-6 h-6 text-lime-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Futbol</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="basketball">
+                    <i data-lucide="circle" class="w-6 h-6 text-orange-600 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Basketbol</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="tennis">
+                    <i data-lucide="zap" class="w-6 h-6 text-yellow-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Tenis</div>
+                </button>
+                <button class="activity-type-btn card-glass rounded-xl p-3 text-center" data-activity="volleyball">
+                    <i data-lucide="volleyball" class="w-6 h-6 text-red-500 mx-auto mb-1"></i>
+                    <div class="text-white text-xs">Voleybol</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Live Data Display -->
+        <div class="card-glass rounded-2xl p-6 mb-6">
+            <div class="text-center mb-6">
+                <div class="text-6xl font-bold text-white timer-display mb-2" id="workoutTimer">00:00:00</div>
+                <div class="text-gray-400 text-sm">Süre</div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="text-center">
+                    <div class="metric-circle border-blue-500 mx-auto mb-2">
+                        <div class="text-2xl font-bold text-white" id="distanceValue">0.0</div>
+                        <div class="text-xs text-gray-400">km</div>
+                    </div>
+                    <div class="text-sm text-gray-400">Mesafe</div>
+                </div>
+                
+                <div class="text-center">
+                    <div class="metric-circle border-orange-500 mx-auto mb-2">
+                        <div class="text-2xl font-bold text-white" id="calorieValue">0</div>
+                        <div class="text-xs text-gray-400">kcal</div>
+                    </div>
+                    <div class="text-sm text-gray-400">Kalori</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="card-glass rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="heart" class="w-4 h-4 text-red-600 heartbeat"></i>
+                        <span class="text-xs text-gray-400">Kalp Atışı</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white" id="heartRateValue">--</div>
+                    <div class="text-xs text-gray-400">bpm</div>
+                </div>
+                
+                <div class="card-glass rounded-xl p-3">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="gauge" class="w-4 h-4 text-green-500"></i>
+                        <span class="text-xs text-gray-400">Hız</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white" id="speedValue">0.0</div>
+                    <div class="text-xs text-gray-400">km/s</div>
+                </div>
+            </div>
+            <div class="card-glass rounded-xl p-3 mt-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="footprints" class="w-4 h-4 text-orange-500"></i>
+                    <span class="text-xs text-gray-400">Adım Sayısı</span>
+                </div>
+                <div class="text-2xl font-bold text-white" id="stepCountValue">0</div>
+            </div>
+        </div>
+        
+        <!-- EKG & Blood Pressure Measurement -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button id="ekgMeasurement" class="gradient-red rounded-xl p-4 text-center activity-card" onclick="startEkgSimulation()">
+                <i data-lucide="activity" class="w-8 h-8 text-white mx-auto mb-2"></i>
+                <div class="text-white font-semibold text-sm">EKG Ölç</div>
+            </button>
+            
+            <button id="bpMeasurement" class="gradient-red rounded-xl p-4 text-center activity-card" onclick="startBpSimulation()">
+                <i data-lucide="heart-pulse" class="w-8 h-8 text-white mx-auto mb-2"></i>
+                <div class="text-white font-semibold text-sm">Tansiyon Ölç</div>
+            </button>
+        </div>
+        
+        <!-- Notes & Photo -->
+        <div class="mb-6">
+            <textarea class="w-full card-glass rounded-xl p-4 text-white placeholder-gray-500 resize-none border-0 focus:outline-none focus:ring-2 focus:ring-red-600" rows="3" placeholder="Not ekle..."></textarea>
+        </div>
+        
+        <button class="w-full card-glass rounded-xl p-4 flex items-center justify-center gap-2 mb-6 activity-card">
+            <i data-lucide="camera" class="w-5 h-5 text-orange-500"></i>
+            <span class="text-white font-medium">Fotoğraf Ekle</span>
+        </button>
+        
+        <!-- Control Buttons -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <button id="startBtn" class="gradient-orange rounded-xl p-4 text-white font-semibold activity-card" onclick="toggleWorkout()">
+                <i data-lucide="play" class="w-5 h-5 mx-auto mb-1"></i>
+                Başlat
+            </button>
+            
+            <button class="card-glass rounded-xl p-4 text-white font-semibold activity-card" onclick="finishWorkout()">
+                <i data-lucide="square" class="w-5 h-5 mx-auto mb-1"></i>
+                Bitir
+            </button>
+        </div>
+    </section>
+
+    <!-- History Section -->
+    <section id="history" class="section px-6 pt-6">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-white">Geçmiş</h1>
+            <button class="card-glass rounded-xl px-4 py-2 text-white text-sm">
+                <i data-lucide="filter" class="w-4 h-4 inline mr-1"></i>
+                Filtrele
+            </button>
+        </div>
+        
+        <!-- Search -->
+        <div class="relative mb-6">
+            <input type="text" placeholder="Antrenman ara..." class="w-full card-glass rounded-xl pl-12 pr-4 py-3 text-white placeholder-gray-500 border-0 focus:outline-none focus:ring-2 focus:ring-red-600">
+            <i data-lucide="search" class="w-5 h-5 text-gray-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
+        </div>
+        
+        <!-- History List -->
+        <div class="space-y-4 mb-6" id="historyList">
+            <!-- History items will be dynamically added here -->
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section id="statistics" class="section px-6 pt-6">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-white">İstatistikler</h1>
+        </div>
+        
+        <!-- Time Range Selector -->
+        <div class="flex gap-2 mb-6">
+            <button class="time-range-btn flex-1 gradient-red rounded-xl py-3 text-white font-semibold text-sm" data-range="week">Haftalık</button>
+            <button class="time-range-btn flex-1 card-glass rounded-xl py-3 text-gray-400 font-semibold text-sm" data-range="month">Aylık</button>
+            <button class="time-range-btn flex-1 card-glass rounded-xl py-3 text-gray-400 font-semibold text-sm" data-range="year">Yıllık</button>
+        </div>
+        
+        <!-- Total Stats -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="trophy" class="w-5 h-5 text-orange-500"></i>
+                    <span class="text-xs text-gray-400">Toplam</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="totalWorkouts">24</div>
+                <div class="text-xs text-gray-400">Antrenman</div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-blue-500"></i>
+                    <span class="text-xs text-gray-400">Toplam</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="totalDistance">87.5</div>
+                <div class="text-xs text-gray-400">Kilometre</div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="flame" class="w-5 h-5 text-red-600"></i>
+                    <span class="text-xs text-gray-400">Toplam</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="totalCalories">5,240</div>
+                <div class="text-xs text-gray-400">Kalori</div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <i data-lucide="heart" class="w-5 h-5 text-red-600"></i>
+                    <span class="text-xs text-gray-400">Ortalama</span>
+                </div>
+                <div class="text-3xl font-bold text-white mb-1" id="avgHeartRate">135</div>
+                <div class="text-xs text-gray-400">Kalp Atışı</div>
+            </div>
+        </div>
+        
+        <!-- Activity Duration Chart -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <h3 class="text-white font-semibold mb-4">Aktivite Süresi</h3>
+            <div id="durationChart" style="height: 200px;"></div>
+        </div>
+        
+        <!-- Calorie Trend Chart -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <h3 class="text-white font-semibold mb-4">Kalori Yakımı Trendi</h3>
+            <div id="calorieChart" style="height: 200px;"></div>
+        </div>
+        
+        <!-- Activity Distribution Chart -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <h3 class="text-white font-semibold mb-4">Aktivite Dağılımı</h3>
+            <div id="distributionChart" style="height: 250px;"></div>
+        </div>
+        
+        <!-- Heart Rate & Health Trends -->
+        <div class="card-glass rounded-2xl p-4 mb-6">
+            <h3 class="text-white font-semibold mb-4 flex items-center gap-2">
+                <i data-lucide="activity" class="w-5 h-5 text-red-600"></i>
+                EKG & Tansiyon Trendleri
+            </h3>
+            <div id="healthChart" style="height: 200px;"></div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="section px-6 pt-6">
+        <div class="flex items-center justify-between mb-6">
+            <h1 class="text-2xl font-bold text-white">Profil</h1>
+            <button class="card-glass rounded-xl px-4 py-2 text-white text-sm">
+                <i data-lucide="settings" class="w-4 h-4 inline mr-1"></i>
+                Ayarlar
+            </button>
+        </div>
+        
+        <!-- User Info -->
+        <div class="card-glass rounded-2xl p-6 mb-6 text-center">
+            <img src="https://memory.tanka.ai/JhjjQMrc26_yPsI1W2E8P" alt="Profil" class="w-24 h-24 rounded-full border-4 border-red-600 mx-auto mb-4">
+            <h2 class="text-xl font-bold text-white mb-1">Ahmet Yılmaz</h2>
+            <p class="text-gray-400 text-sm mb-4">Fitness Tutkunu</p>
+            
+            <div class="grid grid-cols-3 gap-4">
+                <div>
+                    <div class="text-2xl font-bold text-white">28</div>
+                    <div class="text-xs text-gray-400">Yaş</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-white">75</div>
+                    <div class="text-xs text-gray-400">Kilo (kg)</div>
+                </div>
+                <div>
+                    <div class="text-2xl font-bold text-white">178</div>
+                    <div class="text-xs text-gray-400">Boy (cm)</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Goals -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Hedefler</h3>
+            
+            <div class="card-glass rounded-2xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="footprints" class="w-5 h-5 text-orange-500"></i>
+                        <span class="text-white">Günlük Adım</span>
+                    </div>
+                    <span class="text-white font-semibold" id="goalDailySteps">10,000</span>
+                </div>
+                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full gradient-orange" style="width: 78%" id="goalDailyStepsProgress"></div>
+                </div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="calendar" class="w-5 h-5 text-blue-500"></i>
+                        <span class="text-white">Haftalık Antrenman</span>
+                    </div>
+                    <span class="text-white font-semibold" id="goalWeeklyWorkouts">5 gün</span>
+                </div>
+                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full" style="width: 60%; background: linear-gradient(90deg, #3B82F6 0%, #2563EB 100%);" id="goalWeeklyWorkoutsProgress"></div>
+                </div>
+            </div>
+            
+            <div class="card-glass rounded-2xl p-4 mb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="target" class="w-5 h-5 text-green-500"></i>
+                        <span class="text-white">Kilo Hedefi</span>
+                    </div>
+                    <span class="text-white font-semibold" id="goalWeight">72 kg</span>
+                </div>
+                <div class="h-2 bg-gray-700 rounded-full overflow-hidden">
+                    <div class="h-full" style="width: 40%; background: linear-gradient(90deg, #10B981 0%, #059669 100%);" id="goalWeightProgress"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Device Connections -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Cihaz Bağlantıları</h3>
+            
+            <div class="card-glass rounded-2xl p-4 mb-3">
+                <div class="flex items-center gap-4">
+                    <img src="https://memory.tanka.ai/aFa_fl3DOdOEVPnsvqIjo" alt="Galaxy Watch7" class="w-16 h-16 rounded-xl">
+                    <div class="flex-1">
+                        <h4 class="text-white font-semibold mb-1">Galaxy Watch7</h4>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span class="text-green-500 text-sm">Bağlı</span>
+                        </div>
+                    </div>
+                    <button class="card-glass rounded-lg px-4 py-2 text-white text-sm">
+                        Ayarlar
+                    </button>
+                </div>
+            </div>
+            
+            <button class="w-full card-glass rounded-2xl p-4 flex items-center justify-center gap-2 activity-card" onclick="calibrateSensors()">
+                <i data-lucide="gauge" class="w-5 h-5 text-orange-500"></i>
+                <span class="text-white font-medium">Sensör Kalibrasyonu</span>
+            </button>
+        </div>
+        
+        <!-- Notifications -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Bildirimler</h3>
+            
+            <div class="card-glass rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-white">Antrenman Hatırlatıcıları</span>
+                    <div class="w-12 h-6 gradient-red rounded-full relative cursor-pointer">
+                        <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <span class="text-white">Hedef Bildirimleri</span>
+                    <div class="w-12 h-6 gradient-red rounded-full relative cursor-pointer">
+                        <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-between">
+                    <span class="text-white">Sağlık Uyarıları</span>
+                    <div class="w-12 h-6 gradient-red rounded-full relative cursor-pointer">
+                        <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Theme -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Tema</h3>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <button class="card-glass rounded-xl p-4 border-2 border-red-600">
+                    <i data-lucide="moon" class="w-6 h-6 text-white mx-auto mb-2"></i>
+                    <div class="text-white text-sm">Karanlık</div>
+                </button>
+                
+                <button class="card-glass rounded-xl p-4 border-2 border-transparent">
+                    <i data-lucide="sun" class="w-6 h-6 text-gray-400 mx-auto mb-2"></i>
+                    <div class="text-gray-400 text-sm">Aydınlık</div>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Data Backup -->
+        <div class="mb-6">
+            <h3 class="text-white font-semibold mb-4">Veri Yönetimi</h3>
+            
+            <button class="w-full card-glass rounded-2xl p-4 flex items-center justify-between mb-3 activity-card" onclick="backupData()">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="cloud-upload" class="w-5 h-5 text-blue-500"></i>
+                    <span class="text-white">Verileri Yedekle</span>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </button>
+            
+            <button class="w-full card-glass rounded-2xl p-4 flex items-center justify-between activity-card" onclick="restoreData()">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="cloud-download" class="w-5 h-5 text-green-500"></i>
+                    <span class="text-white">Verileri Geri Yükle</span>
+                </div>
+                <i data-lucide="chevron-right" class="w-5 h-5 text-gray-400"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 left-0 right-0 card-glass border-t border-white/10 px-6 py-3">
+        <div class="flex items-center justify-around">
+            <button class="nav-item active flex flex-col items-center gap-1" onclick="showSection('dashboard', event)">
+                <i data-lucide="home" class="w-6 h-6"></i>
+                <span class="text-xs">Ana Sayfa</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showSection('newWorkout', event)">
+                <i data-lucide="plus-circle" class="w-6 h-6"></i>
+                <span class="text-xs">Antrenman</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showSection('history', event)">
+                <i data-lucide="history" class="w-6 h-6"></i>
+                <span class="text-xs">Geçmiş</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showSection('statistics', event)">
+                <i data-lucide="bar-chart-3" class="w-6 h-6"></i>
+                <span class="text-xs">İstatistik</span>
+            </button>
+            
+            <button class="nav-item flex flex-col items-center gap-1 text-gray-400" onclick="showSection('profile', event)">
+                <i data-lucide="user" class="w-6 h-6"></i>
+                <span class="text-xs">Profil</span>
+            </button>
+        </div>
+    </nav>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Navigation
+        function showSection(sectionId, event) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+            
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+                item.classList.add('text-gray-400');
+            });
+            if (event) {
+                event.currentTarget.classList.add('active');
+                event.currentTarget.classList.remove('text-gray-400');
+            } else {
+                // Handle cases where event might not be passed (e.g., direct call from quick start)
+                const navItem = document.querySelector(`.nav-item[onclick*="${sectionId}"]`);
+                if (navItem) {
+                    navItem.classList.add('active');
+                    navItem.classList.remove('text-gray-400');
+                }
+            }
+            
+            if (sectionId === 'statistics') {
+                initCharts();
+            }
+            if (sectionId === 'dashboard') {
+                initWeeklyChart();
+                updateDashboardStats();
+            }
+            if (sectionId === 'history') {
+                renderHistory();
+            }
+        }
+        
+        // LocalStorage Management
+        const STORAGE_KEY = 'fitnessAppData';
+        
+        function loadData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : {
+                workouts: [],
+                dailySteps: 0,
+                dailyCalories: 0,
+                dailyDistance: 0,
+                dailyDuration: 0,
+                dashboardEkg: '72 bpm',
+                dashboardBp: '120/80',
+                goals: {
+                    dailySteps: 10000,
+                    weeklyWorkouts: 5,
+                    weight: 72
+                }
+            };
+        }
+        
+        function saveData(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+        
+        let appData = loadData();
+
+        function updateDashboardStats() {
+            document.getElementById('dashboardSteps').textContent = appData.dailySteps.toLocaleString();
+            document.getElementById('dashboardStepsProgress').style.width = `${Math.min(100, (appData.dailySteps / appData.goals.dailySteps) * 100)}%`;
+            document.getElementById('dashboardCalories').textContent = appData.dailyCalories.toLocaleString();
+            document.getElementById('dashboardCaloriesProgress').style.width = `${Math.min(100, (appData.dailyCalories / 500) * 100)}%`; // Assuming 500 kcal target
+            document.getElementById('dashboardDistance').textContent = appData.dailyDistance.toFixed(1);
+            document.getElementById('dashboardDuration').textContent = Math.floor(appData.dailyDuration / 60); // in minutes
+            document.getElementById('dashboardEkg').textContent = appData.dashboardEkg;
+            document.getElementById('dashboardBp').textContent = appData.dashboardBp;
+
+            document.getElementById('goalDailySteps').textContent = appData.goals.dailySteps.toLocaleString();
+            document.getElementById('goalDailyStepsProgress').style.width = `${Math.min(100, (appData.dailySteps / appData.goals.dailySteps) * 100)}%`;
+            document.getElementById('goalWeeklyWorkouts').textContent = `${appData.workouts.filter(w => new Date(w.date).getDay() === new Date().getDay()).length} / ${appData.goals.weeklyWorkouts} gün`; // Simplified for current day
+            document.getElementById('goalWeeklyWorkoutsProgress').style.width = `${Math.min(100, (appData.workouts.filter(w => new Date(w.date).getDay() === new Date().getDay()).length / appData.goals.weeklyWorkouts) * 100)}%`;
+            document.getElementById('goalWeight').textContent = `${appData.goals.weight} kg`;
+            // No progress for weight goal without current weight input
+        }
+
+        function renderHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = ''; // Clear existing entries
+            
+            const groupedWorkouts = appData.workouts.reduce((acc, workout) => {
+                const date = new Date(workout.date).toLocaleDateString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                if (!acc[date]) {
+                    acc[date] = [];
+                }
+                acc[date].push(workout);
+                return acc;
+            }, {});
+
+            for (const date in groupedWorkouts) {
+                const dateHeader = document.createElement('div');
+                dateHeader.className = 'text-gray-400 text-sm mb-3 mt-6';
+                dateHeader.textContent = date;
+                historyList.appendChild(dateHeader);
+
+                groupedWorkouts[date].forEach(workout => {
+                    const workoutCard = document.createElement('div');
+                    workoutCard.className = 'card-glass rounded-2xl p-4 mb-3';
+                    workoutCard.innerHTML = `
+                        <div class="flex items-start gap-4">
+                            <div class="activity-icon ${workout.activity === 'running' ? 'gradient-orange' : workout.activity === 'cycling' ? 'bg-green-500' : 'bg-purple-500'}">
+                                <i data-lucide="${getActivityIcon(workout.activity)}" class="w-6 h-6 text-white"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-white font-semibold">${workout.activity.charAt(0).toUpperCase() + workout.activity.slice(1)} Antrenmanı</h3>
+                                    <span class="text-xs text-gray-400">${new Date(workout.date).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-2 mb-3">
+                                    <div>
+                                        <div class="text-xs text-gray-400">Süre</div>
+                                        <div class="text-white font-semibold">${Math.floor(workout.duration / 60)} dk</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-gray-400">Mesafe</div>
+                                        <div class="text-white font-semibold">${workout.distance.toFixed(1)} km</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs text-gray-400">Kalori</div>
+                                        <div class="text-white font-semibold">${workout.calories} kcal</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 text-xs">
+                                    ${workout.heartRate ? `<span class="flex items-center gap-1 text-red-600"><i data-lucide="heart" class="w-3 h-3"></i>Ort: ${workout.heartRate} bpm</span>` : ''}
+                                    ${workout.ekg ? `<span class="flex items-center gap-1 text-red-600"><i data-lucide="activity" class="w-3 h-3"></i>EKG: ${workout.ekg}</span>` : ''}
+                                    ${workout.bloodPressure ? `<span class="flex items-center gap-1 text-red-600"><i data-lucide="heart-pulse" class="w-3 h-3"></i>Tansiyon: ${workout.bloodPressure}</span>` : ''}
+                                </div>
+                                ${workout.notes ? `<div class="mt-3 text-xs text-gray-400">${workout.notes}</div>` : ''}
+                            </div>
+                        </div>
+                    `;
+                    historyList.appendChild(workoutCard);
+                });
+            }
+            lucide.createIcons(); // Re-render lucide icons for new elements
+        }
+
+        function getActivityIcon(activityType) {
+            switch (activityType) {
+                case 'running': return 'footprints';
+                case 'walking': return 'person-standing';
+                case 'cycling': return 'bike';
+                case 'gym': return 'dumbbell';
+                case 'yoga': return 'heart';
+                case 'swimming': return 'waves';
+                case 'pilates': return 'stretch-horizontal';
+                case 'hiking': return 'mountain';
+                case 'football': return 'circle-dot';
+                case 'basketball': return 'circle';
+                case 'tennis': return 'zap';
+                case 'volleyball': return 'volleyball';
+                default: return 'activity';
+            }
+        }
+
+        // Weekly Chart for Dashboard
+        function initWeeklyChart() {
+            const chart = echarts.init(document.getElementById('weeklyChart'));
+            const option = {
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    top: '10%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                    axisLine: { lineStyle: { color: '#4B5563' } },
+                    axisLabel: { color: '#9CA3AF' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { show: false },
+                    axisLabel: { color: '#9CA3AF' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [{
+                    data: [32, 45, 28, 52, 38, 60, 42], // Example data, replace with actual steps/duration
+                    type: 'bar',
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#F97316' },
+                            { offset: 1, color: '#EA580C' }
+                        ]),
+                        borderRadius: [8, 8, 0, 0]
+                    },
+                    barWidth: '60%'
+                }]
+            };
+            chart.setOption(option);
+        }
+        
+        // Statistics Charts
+        function initCharts() {
+            // Duration Chart
+            const durationChart = echarts.init(document.getElementById('durationChart'));
+            const durationOption = {
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    top: '10%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                    axisLine: { lineStyle: { color: '#4B5563' } },
+                    axisLabel: { color: '#9CA3AF' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { show: false },
+                    axisLabel: { color: '#9CA3AF' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [{
+                    data: [45, 60, 30, 75, 50, 90, 65], // Example data
+                    type: 'bar',
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: '#3B82F6' },
+                            { offset: 1, color: '#2563EB' }
+                        ]),
+                        borderRadius: [8, 8, 0, 0]
+                    },
+                    barWidth: '60%'
+                }]
+            };
+            durationChart.setOption(durationOption);
+            
+            // Calorie Chart
+            const calorieChart = echarts.init(document.getElementById('calorieChart'));
+            const calorieOption = {
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    top: '10%',
+                    bottom: '15%'
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                    axisLine: { lineStyle: { color: '#4B5563' } },
+                    axisLabel: { color: '#9CA3AF' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { show: false },
+                    axisLabel: { color: '#9CA3AF' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [{
+                    data: [245, 380, 150, 420, 280, 520, 340], // Example data
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: {
+                        color: '#DC2626',
+                        width: 3
+                    },
+                    itemStyle: {
+                        color: '#DC2626'
+                    },
+                    areaStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                            { offset: 0, color: 'rgba(220, 38, 38, 0.3)' },
+                            { offset: 1, color: 'rgba(220, 38, 38, 0)' }
+                        ])
+                    }
+                }]
+            };
+            calorieChart.setOption(calorieOption);
+            
+            // Distribution Chart
+            const distributionChart = echarts.init(document.getElementById('distributionChart'));
+            const distributionOption = {
+                series: [{
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    avoidLabelOverlap: false,
+                    itemStyle: {
+                        borderRadius: 10,
+                        borderColor: '#1F2937',
+                        borderWidth: 2
+                    },
+                    label: {
+                        show: true,
+                        color: '#fff',
+                        formatter: '{b}\n{d}%'
+                    },
+                    data: [
+                        { value: 35, name: 'Koşu', itemStyle: { color: '#F97316' } },
+                        { value: 25, name: 'Bisiklet', itemStyle: { color: '#10B981' } },
+                        { value: 20, name: 'Fitness', itemStyle: { color: '#8B5CF6' } },
+                        { value: 12, name: 'Yoga', itemStyle: { color: '#EC4899' } },
+                        { value: 8, name: 'Diğer', itemStyle: { color: '#6B7280' } }
+                    ]
+                }]
+            };
+            distributionChart.setOption(distributionOption);
+            
+            // Health Chart
+            const healthChart = echarts.init(document.getElementById('healthChart'));
+            const healthOption = {
+                grid: {
+                    left: '10%',
+                    right: '10%',
+                    top: '15%',
+                    bottom: '15%'
+                },
+                legend: {
+                    data: ['Kalp Atışı', 'Tansiyon (Üst)'],
+                    textStyle: { color: '#9CA3AF' },
+                    top: 0
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'],
+                    axisLine: { lineStyle: { color: '#4B5563' } },
+                    axisLabel: { color: '#9CA3AF' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { show: false },
+                    axisLabel: { color: '#9CA3AF' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [
+                    {
+                        name: 'Kalp Atışı',
+                        data: [142, 128, 135, 148, 132, 155, 138], // Example data
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: { color: '#DC2626', width: 3 },
+                        itemStyle: { color: '#DC2626' }
+                    },
+                    {
+                        name: 'Tansiyon (Üst)',
+                        data: [120, 118, 122, 125, 119, 128, 121], // Example data
+                        type: 'line',
+                        smooth: true,
+                        lineStyle: { color: '#EF4444', width: 3 },
+                        itemStyle: { color: '#EF4444' }
+                    }
+                ]
+            };
+            healthChart.setOption(healthOption);
+
+            // Update total stats
+            document.getElementById('totalWorkouts').textContent = appData.workouts.length;
+            const totalDistance = appData.workouts.reduce((sum, w) => sum + w.distance, 0);
+            document.getElementById('totalDistance').textContent = totalDistance.toFixed(1);
+            const totalCalories = appData.workouts.reduce((sum, w) => sum + w.calories, 0);
+            document.getElementById('totalCalories').textContent = totalCalories.toLocaleString();
+            const totalHeartRate = appData.workouts.reduce((sum, w) => sum + (w.heartRate || 0), 0);
+            const avgHeartRate = appData.workouts.length > 0 ? (totalHeartRate / appData.workouts.length).toFixed(0) : '--';
+            document.getElementById('avgHeartRate').textContent = avgHeartRate;
+        }
+        
+        // Workout Timer
+        let workoutInterval = null;
+        let workoutSeconds = 0;
+        let isWorkoutRunning = false;
+        let currentActivityType = 'running'; // Default activity type
+
+        // Sensor data
+        let stepCount = 0;
+        let totalDistance = 0;
+        let totalCalories = 0;
+        let currentHeartRate = '--';
+        let currentSpeed = 0.0;
+        let currentLatitude = null;
+        let currentLongitude = null;
+        let lastPosition = null;
+        let routeCoordinates = [];
+
+        // Adımsayar (Accelerometer API)
+        let lastX = 0, lastY = 0, lastZ = 0;
+        let velocity = 0;
+        const THRESHOLD = 1.5; // Adjust as needed
+        const STEP_LENGTH = 0.75; // meters
+
+        function handleMotionEvent(event) {
+            const acceleration = event.accelerationIncludingGravity;
+            if (!acceleration || !acceleration.x || !acceleration.y || !acceleration.z) return;
+
+            const dx = acceleration.x - lastX;
+            const dy = acceleration.y - lastY;
+            const dz = acceleration.z - lastZ;
+
+            const magnitude = Math.sqrt(dx * dx + dy * dy + dz * dz);
+
+            if (magnitude > THRESHOLD) {
+                stepCount++;
+                document.getElementById('stepCountValue').textContent = stepCount;
+                totalDistance += STEP_LENGTH / 1000; // Convert to km
+                document.getElementById('distanceValue').textContent = totalDistance.toFixed(1);
+                totalCalories += 0.05; // Estimate calories per step
+                document.getElementById('calorieValue').textContent = Math.floor(totalCalories);
+            }
+
+            lastX = acceleration.x;
+            lastY = acceleration.y;
+            lastZ = acceleration.z;
+        }
+
+        function startPedometer() {
+            if (window.DeviceMotionEvent) {
+                if (typeof DeviceMotionEvent.requestPermission === 'function') {
+                    DeviceMotionEvent.requestPermission().then(permissionState => {
+                        if (permissionState === 'granted') {
+                            window.addEventListener('devicemotion', handleMotionEvent);
+                            console.log('Pedometer started.');
+                        } else {
+                            alert('Adımsayar için hareket sensörü izni verilmedi.');
+                        }
+                    }).catch(error => {
+                        console.error('DeviceMotionEvent requestPermission error:', error);
+                        alert('Hareket sensörü izni istenirken bir hata oluştu. Cihazınız desteklemiyor olabilir veya HTTPS üzerinden erişim gereklidir.');
+                    });
+                } else {
+                    // For browsers that don't require permission dialog (e.g., older versions or non-iOS)
+                    window.addEventListener('devicemotion', handleMotionEvent);
+                    console.log('Pedometer started (no explicit permission needed).');
+                }
+            } else {
+                alert('Cihazınız adımsayar sensörünü desteklemiyor.');
+            }
+        }
+
+        function stopPedometer() {
+            if (window.DeviceMotionEvent) {
+                window.removeEventListener('devicemotion', handleMotionEvent);
+                console.log('Pedometer stopped.');
+            }
+        }
+
+        // GPS Konum Takibi (Geolocation API)
+        let watchId = null;
+
+        function haversineDistance(coords1, coords2) {
+            const R = 6371e3; // metres
+            const φ1 = coords1.latitude * Math.PI / 180;
+            const φ2 = coords2.latitude * Math.PI / 180;
+            const Δφ = (coords2.latitude - coords1.latitude) * Math.PI / 180;
+            const Δλ = (coords2.longitude - coords1.longitude) * Math.PI / 180;
+
+            const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+            return R * c / 1000; // in kilometers
+        }
+
+        function handleGeolocation(position) {
+            const { latitude, longitude, speed } = position.coords;
+            currentLatitude = latitude;
+            currentLongitude = longitude;
+            currentSpeed = speed ? (speed * 3.6).toFixed(1) : 0.0; // m/s to km/h
+            document.getElementById('speedValue').textContent = currentSpeed;
+
+            routeCoordinates.push({ latitude, longitude });
+
+            if (lastPosition) {
+                const distance = haversineDistance(lastPosition, { latitude, longitude });
+                totalDistance += distance;
+                document.getElementById('distanceValue').textContent = totalDistance.toFixed(1);
+                totalCalories += distance * 60; // Estimate calories per km
+                document.getElementById('calorieValue').textContent = Math.floor(totalCalories);
+            }
+            lastPosition = { latitude, longitude };
+        }
+
+        function geolocationError(error) {
+            console.error('Geolocation error:', error);
+            let message = 'Konum bilgisi alınamadı.';
+            switch(error.code) {
+                case error.PERMISSION_DENIED:
+                    message = 'Konum izni reddedildi. Lütfen tarayıcı ayarlarınızdan izin verin.';
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    message = 'Konum bilgisi mevcut değil.';
+                    break;
+                case error.TIMEOUT:
+                    message = 'Konum bilgisi alınırken zaman aşımı yaşandı.';
+                    break;
+            }
+            alert(message);
+        }
+
+        function startGeolocation() {
+            if (navigator.geolocation) {
+                watchId = navigator.geolocation.watchPosition(handleGeolocation, geolocationError, {
+                    enableHighAccuracy: true,
+                    maximumAge: 0,
+                    timeout: 5000
+                });
+                console.log('Geolocation started.');
+            } else {
+                alert('Cihazınız konum takibini desteklemiyor.');
+            }
+        }
+
+        function stopGeolocation() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+                console.log('Geolocation stopped.');
+            }
+        }
+
+        // Kalp Atışı Ölçümü (Kamera ile PPG)
+        let videoStream = null;
+        let heartRateInterval = null;
+        let heartRateSamples = [];
+        const HR_SAMPLE_SIZE = 30; // Number of samples to average
+
+        async function startHeartRateMeasurement() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert('Cihazınız kamera erişimini desteklemiyor.');
+                return;
+            }
+
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); // Use rear camera
+                const video = document.createElement('video');
+                video.srcObject = videoStream;
+                video.play();
+
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+
+                video.addEventListener('loadedmetadata', () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                });
+
+                alert('Parmak ucunuzu arka kameranın üzerine yerleştirin ve flaşın açık olduğundan emin olun.');
+
+                heartRateInterval = setInterval(() => {
+                    if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const imageData = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                        
+                        let redSum = 0;
+                        for (let i = 0; i < imageData.length; i += 4) {
+                            redSum += imageData[i]; // Red channel
+                        }
+                        heartRateSamples.push(redSum);
+
+                        if (heartRateSamples.length > HR_SAMPLE_SIZE) {
+                            heartRateSamples.shift();
+                        }
+
+                        if (heartRateSamples.length === HR_SAMPLE_SIZE) {
+                            // Simple peak detection for PPG (needs more advanced algorithm for accuracy)
+                            const peaks = [];
+                            for (let i = 1; i < heartRateSamples.length - 1; i++) {
+                                if (heartRateSamples[i] > heartRateSamples[i - 1] && heartRateSamples[i] > heartRateSamples[i + 1]) {
+                                    peaks.push(i);
+                                }
+                            }
+                            if (peaks.length > 1) {
+                                const avgInterval = (peaks[peaks.length - 1] - peaks[0]) / (peaks.length - 1);
+                                currentHeartRate = Math.floor(60 / (avgInterval * (heartRateInterval / 1000))); // BPM
+                                document.getElementById('heartRateValue').textContent = currentHeartRate;
+                            }
+                        }
+                    }
+                }, 100); // Sample every 100ms
+                console.log('Heart rate measurement started.');
+            } catch (err) {
+                console.error('Kamera erişim hatası:', err);
+                alert('Kamera erişimi reddedildi veya bir hata oluştu. Lütfen kamera izni verdiğinizden ve HTTPS üzerinden eriştiğinizden emin olun.');
+            }
+        }
+
+        function stopHeartRateMeasurement() {
+            if (heartRateInterval) {
+                clearInterval(heartRateInterval);
+                heartRateInterval = null;
+                heartRateSamples = [];
+            }
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            console.log('Heart rate measurement stopped.');
+        }
+
+        // EKG ve Tansiyon (Simülasyon)
+        function startEkgSimulation() {
+            alert('EKG ölçümü için gerçek bir donanım (örn. Galaxy Watch7) gereklidir. Şu anda simüle ediliyor.');
+            currentHeartRate = (70 + Math.floor(Math.random() * 20)); // Simulate a heart rate
+            document.getElementById('heartRateValue').textContent = currentHeartRate;
+            appData.dashboardEkg = 'Normal';
+            updateDashboardStats();
+        }
+
+        function startBpSimulation() {
+            alert('Tansiyon ölçümü için gerçek bir donanım (örn. Galaxy Watch7) gereklidir. Şu anda simüle ediliyor.');
+            const systolic = (110 + Math.floor(Math.random() * 20));
+            const diastolic = (70 + Math.floor(Math.random() * 15));
+            appData.dashboardBp = `${systolic}/${diastolic}`;
+            updateDashboardStats();
+        }
+
+        function toggleWorkout() {
+            const startBtn = document.getElementById('startBtn');
+            
+            if (!isWorkoutRunning) {
+                isWorkoutRunning = true;
+                startBtn.innerHTML = '<i data-lucide="pause" class="w-5 h-5 mx-auto mb-1"></i>Duraklat';
+                lucide.createIcons();
+                
+                workoutInterval = setInterval(() => {
+                    workoutSeconds++;
+                    updateWorkoutDisplay();
+                }, 1000);
+
+                startPedometer();
+                startGeolocation();
+                // startHeartRateMeasurement(); // Optional: Start camera HR if needed
+            } else {
+                isWorkoutRunning = false;
+                startBtn.innerHTML = '<i data-lucide="play" class="w-5 h-5 mx-auto mb-1"></i>Devam Et';
+                lucide.createIcons();
+                clearInterval(workoutInterval);
+                stopPedometer();
+                stopGeolocation();
+                stopHeartRateMeasurement();
+            }
+        }
+        
+        function updateWorkoutDisplay() {
+            const hours = Math.floor(workoutSeconds / 3600);
+            const minutes = Math.floor((workoutSeconds % 3600) / 60);
+            const seconds = workoutSeconds % 60;
+            
+            document.getElementById('workoutTimer').textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            
+            // Data from sensors will update distance, calories, heart rate, speed
+        }
+        
+        function finishWorkout() {
+            if (workoutSeconds > 0) {
+                clearInterval(workoutInterval);
+                stopPedometer();
+                stopGeolocation();
+                stopHeartRateMeasurement();
+
+                const newWorkout = {
+                    id: Date.now(),
+                    activity: currentActivityType,
+                    duration: workoutSeconds,
+                    distance: totalDistance,
+                    calories: Math.floor(totalCalories),
+                    heartRate: currentHeartRate,
+                    ekg: appData.dashboardEkg === 'Normal' ? 'Normal' : null, // Only save if measured
+                    bloodPressure: appData.dashboardBp !== '120/80' ? appData.dashboardBp : null, // Only save if measured
+                    date: new Date().toISOString(),
+                    route: routeCoordinates // Save route for later display
+                };
+                appData.workouts.push(newWorkout);
+                appData.dailySteps += stepCount;
+                appData.dailyCalories += Math.floor(totalCalories);
+                appData.dailyDistance += totalDistance;
+                appData.dailyDuration += workoutSeconds;
+                saveData(appData);
+
+                workoutSeconds = 0;
+                isWorkoutRunning = false;
+                stepCount = 0;
+                totalDistance = 0;
+                totalCalories = 0;
+                currentHeartRate = '--';
+                currentSpeed = 0.0;
+                lastPosition = null;
+                routeCoordinates = [];
+                
+                document.getElementById('workoutTimer').textContent = '00:00:00';
+                document.getElementById('distanceValue').textContent = '0.0';
+                document.getElementById('calorieValue').textContent = '0';
+                document.getElementById('heartRateValue').textContent = '--';
+                document.getElementById('speedValue').textContent = '0.0';
+                document.getElementById('stepCountValue').textContent = '0';
+                
+                const startBtn = document.getElementById('startBtn');
+                startBtn.innerHTML = '<i data-lucide="play" class="w-5 h-5 mx-auto mb-1"></i>Başlat';
+                lucide.createIcons();
+                
+                showSection('dashboard');
+            }
+        }
+        
+        function startQuickWorkout(type) {
+            currentActivityType = type;
+            showSection('newWorkout');
+            
+            document.querySelectorAll('.activity-type-btn').forEach(btn => {
+                btn.classList.remove('gradient-red');
+                btn.classList.add('card-glass');
+            });
+            
+            const selectedBtn = document.querySelector(`[data-activity="${type}"]`);
+            if (selectedBtn) {
+                selectedBtn.classList.remove('card-glass');
+                selectedBtn.classList.add('gradient-red');
+            }
+        }
+        
+        // Activity Type Selection
+        document.querySelectorAll('.activity-type-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.activity-type-btn').forEach(b => {
+                    b.classList.remove('gradient-red');
+                    b.classList.add('card-glass');
+                });
+                this.classList.remove('card-glass');
+                this.classList.add('gradient-red');
+                currentActivityType = this.dataset.activity;
+            });
+        });
+        
+        // Time Range Selection
+        document.querySelectorAll('.time-range-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.time-range-btn').forEach(b => {
+                    b.classList.remove('gradient-red', 'text-white');
+                    b.classList.add('card-glass', 'text-gray-400');
+                });
+                this.classList.remove('card-glass', 'text-gray-400');
+                this.classList.add('gradient-red', 'text-white');
+            });
+        });
+
+        // Sensor Calibration (Placeholder)
+        function calibrateSensors() {
+            alert('Sensör kalibrasyonu başlatılıyor... (Bu özellik şu anda simüle edilmektedir.)');
+            // In a real app, this would involve specific calibration steps for each sensor.
+        }
+
+        // Data Backup/Restore (Placeholder)
+        function backupData() {
+            const data = JSON.stringify(appData, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'fitness_app_backup.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('Verileriniz başarıyla yedeklendi!');
+        }
+
+        function restoreData() {
+            alert('Veri geri yükleme özelliği şu anda geliştirme aşamasındadır. Lütfen manuel olarak yedeklediğiniz JSON dosyasını yükleyin.');
+            // In a real app, this would involve a file input and parsing the JSON.
+        }
+        
+        // Initialize
+        window.addEventListener('load', () => {
+            initWeeklyChart();
+            updateDashboardStats();
+            renderHistory();
+        });
+
+        // Check for HTTPS
+        if (location.protocol !== 'https:') {
+            console.warn('Sensör API\'leri (Geolocation, DeviceMotionEvent, getUserMedia) HTTPS bağlantısı gerektirebilir. Uygulamanızın tam işlevselliği için HTTPS kullanın.');
+        }
+
+        // APK Compatibility Note:
+        // For full APK compatibility (e.g., with Cordova/Capacitor),
+        // additional configurations are needed:
+        // 1. AndroidManifest.xml: Declare necessary permissions (e.g., ACCESS_FINE_LOCATION, CAMERA, ACCELEROMETER).
+        // 2. WebView settings: Ensure JavaScript is enabled and appropriate permissions are granted to the WebView.
+        // 3. Cordova/Capacitor plugins: Use specific plugins for advanced sensor access or background geolocation if needed.
+        // This HTML/JS code provides the web-based sensor logic, but native wrapper integration requires platform-specific setup.
+    </script>
+</body>
+</html>
